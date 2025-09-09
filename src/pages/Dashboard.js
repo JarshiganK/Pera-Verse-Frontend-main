@@ -658,7 +658,10 @@ const Dashboard = () => {
                 style={{ width: 44, height: 44, padding: 0, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22 }}
                 onClick={() => setShowNotificationPanel(v => !v)}
               >
-                <span role="img" aria-label="notification">🔔</span>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M18 16v-5a6 6 0 1 0-12 0v5a2 2 0 0 1-2 2h16a2 2 0 0 1-2-2z" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
               </button>
               {showNotificationPanel && (
                 <div className="dashboard-notification-panel" style={{ position: 'absolute', top: '110%', right: 0, minWidth: 260, background: '#fff', borderRadius: 16, boxShadow: '0 8px 32px rgba(37,99,235,0.12)', padding: '18px 18px 12px 18px', zIndex: 9999 }}>
@@ -806,7 +809,7 @@ const Dashboard = () => {
               <div
                 className="map-details-popup"
                 style={{
-                  zIndex: 9999,
+                  zIndex: 99999,
                   position: 'fixed',
                   top: 0,
                   left: 0,
@@ -829,7 +832,8 @@ const Dashboard = () => {
                     minWidth: '320px',
                     maxWidth: '90vw',
                     maxHeight: '80vh',
-                    overflowY: 'auto'
+                    overflowY: 'auto',
+                    zIndex: 100000
                   }}
                   onClick={e => e.stopPropagation()}
                 >

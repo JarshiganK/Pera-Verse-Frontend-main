@@ -1,0 +1,14 @@
+{
+  "files": {
+    "main.css": "/static/css/main.38dd733f.css",
+    "main.js": "/static/js/main.18ad217f.js",
+    "static/media/clickable_faculty_map.svg": "/static/media/clickable_faculty_map.cd3624cfc928b3c674c9209375cc1c2b.svg",
+    "index.html": "/index.html",
+    "main.38dd733f.css.map": "/static/css/main.38dd733f.css.map",
+    "main.18ad217f.js.map": "/static/js/main.18ad217f.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.38dd733f.css",
+    "static/js/main.18ad217f.js"
+  ]
+}

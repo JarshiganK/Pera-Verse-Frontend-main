@@ -462,6 +462,7 @@ const Dashboard = () => {
   // Notification state
   const [notification, setNotification] = useState(null);
   const [showNotificationPopup, setShowNotificationPopup] = useState(false);
+  const [showNotificationPanel, setShowNotificationPanel] = useState(false);
 
   // Helper: get next notification event (10 min before or at start)
   const getNextNotification = () => {
@@ -509,6 +510,38 @@ const Dashboard = () => {
     return () => clearInterval(interval);
     // eslint-disable-next-line
   }, [bookmarkedPoints]);
+
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const handleFullscreen = () => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (!isFullscreen) {
+      if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else if (el.mozRequestFullScreen) el.mozRequestFullScreen();
+      else if (el.msRequestFullscreen) el.msRequestFullscreen();
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
+      else if (document.msExitFullscreen) document.msExitFullscreen();
+    }
+  };
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsFullscreen(!!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    document.addEventListener('mozfullscreenchange', onFsChange);
+    document.addEventListener('MSFullscreenChange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+      document.removeEventListener('mozfullscreenchange', onFsChange);
+      document.removeEventListener('MSFullscreenChange', onFsChange);
+    };
+  }, []);
 
   return (
     <div className="dashboard-container with-bottom-padding">
@@ -575,12 +608,7 @@ const Dashboard = () => {
                 </svg>
               </button>
               {showZoneFilter && (
-                <div
-                  className="dashboard-zone-filter-popup"
-                  tabIndex={-1}
-                  onClick={e => e.stopPropagation()}
-                  style={{}}
-                >
+                <div className="dashboard-zone-filter-popup" style={{ position: 'absolute', top: '110%', left: '0px', minWidth: 260, background: '#fff', borderRadius: 16, boxShadow: '0 8px 32px rgba(37,99,235,0.12)', padding: '18px 18px 12px 18px', zIndex: 9999 }}>
                   <div style={{ fontWeight: 600, color: '#2563eb', marginBottom: 8 }}>Zone/Subzone Filters</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <select
@@ -616,17 +644,47 @@ const Dashboard = () => {
                   className="dashboard-zone-filter-close"
                   type="button"
                   onClick={() => setShowZoneFilter(false)}
-                  style={{
-                    marginTop: 12,
-                    background: '#2563eb',
-                    color: '#fff',
-                    borderRadius: '8px',
-                    border: 'none',
-                    padding: '8px 18px',
-                    fontWeight: 600,
-                    cursor: 'pointer'
-                  }}
+                  style={{ marginTop: 12, background: '#2563eb', color: '#fff', borderRadius: '8px', border: 'none', padding: '8px 18px', fontWeight: 600, cursor: 'pointer' }}
                 >Done</button>
+                </div>
+              )}
+            </div>
+            {/* Notification button next to filter button */}
+            <div className="dashboard-notification-btn-wrap" style={{ position: 'relative', marginLeft: 8 }}>
+              <button
+                className="dashboard-zone-filter-btn"
+                type="button"
+                aria-label="Notifications"
+                style={{ width: 44, height: 44, padding: 0, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22 }}
+                onClick={() => setShowNotificationPanel(v => !v)}
+              >
+                <span role="img" aria-label="notification">🔔</span>
+              </button>
+              {showNotificationPanel && (
+                <div className="dashboard-notification-panel" style={{ position: 'absolute', top: '110%', right: 0, minWidth: 260, background: '#fff', borderRadius: 16, boxShadow: '0 8px 32px rgba(37,99,235,0.12)', padding: '18px 18px 12px 18px', zIndex: 9999 }}>
+                  <div style={{ fontWeight: 600, color: '#2563eb', marginBottom: 8 }}>Notifications</div>
+                  {notification ? (
+                    <div className="dashboard-bookmark-notification">
+                      <span role="img" aria-label="notification" style={{ marginRight: 6 }}>🔔</span>
+                      <span>
+                        {(() => {
+                          const now = Date.now();
+                          const start = typeof notification.startTime === 'number' ? notification.startTime : new Date(notification.startTime).getTime();
+                          if (now < start) {
+                            return <>Upcoming: <strong>{notification.name}</strong> at {new Date(start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</>;
+                          } else {
+                            return <>Event <strong>{notification.name}</strong> is starting now!</>;
+                          }
+                        })()}
+                      </span>
+                    </div>
+                  ) : (
+                    <div style={{ color: '#6b7280', fontSize: '0.95rem' }}>No notifications.</div>
+                  )}
+                  <button
+                    style={{ marginTop: 12, background: '#2563eb', color: '#fff', borderRadius: '8px', border: 'none', padding: '8px 18px', fontWeight: 600, cursor: 'pointer' }}
+                    onClick={() => setShowNotificationPanel(false)}
+                  >Close</button>
                 </div>
               )}
             </div>
@@ -726,6 +784,13 @@ const Dashboard = () => {
                   <button className="map-ctrl" onClick={zoomOut} aria-label="Zoom out">−</button>
                   <button className={`map-ctrl ${isLocating ? 'loading' : ''}`} onClick={locateMe} aria-label="Locate me">
                     <LocateIcon />
+                  </button>
+                  <button className="map-ctrl" onClick={handleFullscreen} aria-label="Fullscreen" title="Fullscreen">
+                    {isFullscreen ? (
+                      <span role="img" aria-label="Exit Fullscreen">🗗</span>
+                    ) : (
+                      <span role="img" aria-label="Fullscreen">🗖</span>
+                    )}
                   </button>
                 </div>
                 {/* Map Info */}
@@ -859,35 +924,6 @@ const Dashboard = () => {
                     </span>
                   </button>
                 ))
-              )}
-            </div>
-            {/* Notifications block (completely separate, below bookmarks) */}
-            <div className="dashboard-bookmark-notification-block" style={{
-              marginTop: '1rem',
-              background: '#f8f9fa',
-              borderRadius: '12px',
-              padding: '12px',
-              boxShadow: '0 2px 8px rgba(37,99,235,0.06)'
-            }}>
-              <div style={{ fontWeight: 600, color: '#2563eb', marginBottom: 8 }}>Notifications</div>
-              {notification && (
-                <div className="dashboard-bookmark-notification">
-                  <span role="img" aria-label="notification" style={{ marginRight: 6 }}>🔔</span>
-                  <span>
-                    {(() => {
-                      const now = Date.now();
-                      const start = typeof notification.startTime === 'number' ? notification.startTime : new Date(notification.startTime).getTime();
-                      if (now < start) {
-                        return <>Upcoming: <strong>{notification.name}</strong> at {new Date(start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</>;
-                      } else {
-                        return <>Event <strong>{notification.name}</strong> is starting now!</>;
-                      }
-                    })()}
-                  </span>
-                </div>
-              )}
-              {!notification && (
-                <div style={{ color: '#6b7280', fontSize: '0.95rem' }}>No notifications.</div>
               )}
             </div>
           </div>

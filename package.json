@@ -4,13 +4,13 @@
   "private": true,
   "description": "Frontend-only version of Pera Verse event management system",
   "dependencies": {
+    "gh-pages": "^6.3.0",
+    "homepage": "https://github.com/JarshiganK/Pera-Verse-Frontend-main.git",
     "lucide-react": "^0.263.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^6.3.0",
-    "react-scripts": "5.0.1",
-    "homepage": "https://your-username.github.io/your-repo-name"
-    
+    "react-scripts": "5.0.1"
   },
   "scripts": {
     "start": "react-scripts start",
@@ -18,7 +18,7 @@
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "predeploy": "npm run build",
-  "deploy": "gh-pages -d build"
+    "deploy": "gh-pages -d build"
   },
   "eslintConfig": {
     "extends": [

@@ -724,7 +724,6 @@ const Dashboard = () => {
                 <div className="map-controls">
                   <button className="map-ctrl" onClick={zoomIn} aria-label="Zoom in">+</button>
                   <button className="map-ctrl" onClick={zoomOut} aria-label="Zoom out">−</button>
-                  <button className="map-ctrl" onClick={resetView} aria-label="Reset view">⤾</button>
                   <button className={`map-ctrl ${isLocating ? 'loading' : ''}`} onClick={locateMe} aria-label="Locate me">
                     <LocateIcon />
                   </button>
